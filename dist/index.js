@@ -1005284,8 +1005284,13 @@ let filename = actions.getInput('name', { required: false });
 
 const credentialsJSON = JSON.parse(Buffer.from(credentials, 'base64').toString());
 const scopes = ['https://www.googleapis.com/auth/drive.file'];
-const auth = new google.auth
-    .JWT(credentialsJSON.client_email, null, credentialsJSON.private_key, scopes, owner);
+// google-auth-library >=10 only accepts an options object (positional args silently drop credentials)
+const auth = new google.auth.JWT({
+    email: credentialsJSON.client_email,
+    key: credentialsJSON.private_key,
+    scopes,
+    subject: owner || undefined,
+});
 const drive = google.drive({ version: 'v3', auth });
 
 async function getUploadFolderId() {
